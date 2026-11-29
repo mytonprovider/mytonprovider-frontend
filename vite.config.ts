@@ -36,6 +36,7 @@ const backgroundOf = (selector: string): string => {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "")
   const siteUrl = env.VITE_SITE_URL || "https://mytonprovider.org"
+  const apiUrl = env.VITE_API_URL || "https://mytonprovider.org/api/v1"
   let base = "/"
 
   return {
@@ -63,6 +64,7 @@ export default defineConfig(({ mode }) => {
         transformIndexHtml: (html) =>
           html
             .replaceAll("%SITE_URL%", siteUrl)
+            .replaceAll("%API_URL%", apiUrl)
             .replaceAll("%BG_LIGHT%", backgroundOf(":root {"))
             .replaceAll("%BG_DARK%", backgroundOf('[data-theme="dark"] {')),
       },

@@ -57,3 +57,35 @@ describe("fetchProviders", () => {
     await expect(fetchProviders(signal())).rejects.toThrow("unexpected providers response shape")
   })
 })
+
+describe("API address", () => {
+  const requestedOn = async (content?: string | null) => {
+    if (content !== undefined) {
+      vi.stubGlobal("document", {
+        querySelector: (selector: string) => (selector === 'meta[name="api-url"]' && content !== null ? { content } : null),
+      })
+    }
+    const urls: string[] = []
+    vi.stubGlobal("fetch", (url: string) => {
+      urls.push(url)
+      return Promise.resolve(new Response(JSON.stringify({ providers: [] }), { status: 200 }))
+    })
+    vi.resetModules()
+    await (await import("./api")).fetchProviders(signal())
+    return urls[0]
+  }
+
+  it("takes the address the page carries", async () => {
+    expect(await requestedOn("https://dev.mytonprovider.org/api/v1")).toBe(
+      "https://dev.mytonprovider.org/api/v1/providers/search",
+    )
+  })
+
+  it("falls back to the production backend when the page names none, an empty one or there is no page", async () => {
+    const production = "https://mytonprovider.org/api/v1/providers/search"
+    expect(await requestedOn(null)).toBe(production)
+    expect(await requestedOn("")).toBe(production)
+    vi.unstubAllGlobals()
+    expect(await requestedOn()).toBe(production)
+  })
+})

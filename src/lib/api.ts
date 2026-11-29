@@ -1,6 +1,7 @@
 import { toProviders, type Provider } from "@myton/ui/domain"
+import { pageValue } from "./dom"
 
-const API_URL = import.meta.env.VITE_API_URL || "https://mytonprovider.org/api/v1"
+const API_URL = pageValue("api-url") || "https://mytonprovider.org/api/v1"
 const PAGE_LIMIT = 200
 const MAX_PROVIDERS = 5000
 
