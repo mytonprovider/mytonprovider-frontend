@@ -51,10 +51,10 @@ pnpm test
 
 Two optional build-time variables point at the production site by default and are baked into the bundle:
 
-| Variable        | Description                                                   | Default                                      |
-|-----------------|---------------------------------------------------------------|----------------------------------------------|
-| `VITE_API_URL`  | Base URL serving `/providers/search`                          | `https://api.mytonprovider.org/api/v1`       |
-| `VITE_SITE_URL` | Origin the app is served from, for absolute links in previews | `https://mytonprovider.org`                  |
+| Variable        | Description                                                   | Default                            |
+|-----------------|---------------------------------------------------------------|------------------------------------|
+| `VITE_API_URL`  | Base URL serving `/providers/search`                          | `https://mytonprovider.org/api/v1` |
+| `VITE_SITE_URL` | Origin the app is served from, for absolute links in previews | `https://mytonprovider.org`        |
 
 To build for another origin:
 
@@ -72,13 +72,26 @@ To run a self-hosted instance (behind your own reverse proxy, for example) witho
 docker compose up -d --build
 ```
 
-The app is served on `${PORT}`, which falls back to `:8080`. Copy `.env.example` to `.env` and set `PORT`, `VITE_API_URL` and `VITE_SITE_URL` there — compose reads `.env` on its own.
+The app is served on `${PORT}`, which falls back to `:8080`. One image serves any origin: the container reads
+two variables when it starts and writes them into `index.html`. Copy `.env.example` to `.env` and set `PORT`
+and these variables there — compose reads `.env` on its own.
+
+| Variable   | Description                                                   | Default                            |
+|------------|---------------------------------------------------------------|------------------------------------|
+| `SITE_URL` | Origin the app is served from, for absolute links in previews | `https://mytonprovider.org`        |
+| `API_URL`  | Base URL serving `/providers/search`                          | `https://mytonprovider.org/api/v1` |
+
+An empty variable counts as unset. A value that is not an http(s) URL, or ends with a slash, stops the
+container at start.
 
 To only build the static files without Node or a running container:
 
 ```bash
 docker build --target dist --output dist .
 ```
+
+Pass `VITE_API_URL` and `VITE_SITE_URL` with `--build-arg`, or these files keep the placeholders the container
+fills at start.
 
 ### Docker Hub image
 
