@@ -93,42 +93,22 @@ docker build --target dist --output dist .
 Pass `VITE_API_URL` and `VITE_SITE_URL` with `--build-arg`, or these files keep the placeholders the container
 fills at start.
 
-### Docker Hub image
+### Published image
 
-Build and push a production image (same pattern as coordinator/agent in the backend repo):
-
-```bash
-docker login
-FRONTEND_IMAGE=<user>/mytonprovider-frontend:latest task image:build:push
-```
-
-Optional build-time overrides: `VITE_API_URL` (default `https://api.mytonprovider.org/api/v1`) and `VITE_SITE_URL` (default `https://mytonprovider.org`). Copy `.env.example` to `.env` to set them for both `task image:build` and `docker compose`.
-
-### Production layout (separate frontend + coordinator)
-
-- **UI:** `mytonprovider.org` — this repo, `task hub:up` (container on `${PORT:-80}`)
-- **API:** `api.mytonprovider.org` — [mytonprovider-backend](https://github.com/mytonprovider/mytonprovider-backend) coordinator, `task coordinator:hub:up`
-
-Point both DNS records to the VPS. In coordinator `.env.hub` set `CORS_ALLOWED_ORIGINS=https://mytonprovider.org`. Build the frontend image with the default `VITE_API_URL` (API subdomain) before `task image:build:push`.
-
-TLS for both hostnames is configured outside these compose stacks (Cloudflare, certbot, etc.).
-
-On a VPS, pull and run the prebuilt image (no Node on the host):
+CI publishes every commit on `dev` and `master` as
+`ghcr.io/mytonprovider/mytonprovider-frontend:<first 7 characters of the commit>`. To run one for your own origin:
 
 ```bash
-task hub:init
-# edit .env.hub: FRONTEND_IMAGE and PORT
-task hub:up
-task hub:ps
-task hub:logs
-task hub:down
+docker run -d -p 8080:80 \
+  -e SITE_URL=https://example.com \
+  -e API_URL=https://example.com/api/v1 \
+  ghcr.io/mytonprovider/mytonprovider-frontend:<tag>
 ```
 
 ## Deployment
 
-Every push to `master`, and every pull request, runs lint, tests and build in CI.
-
-Deployment is self-hosted: pull `master` on the host and rebuild the container as shown in [Docker](#docker).
+Every pull request to `dev` or `master` runs lint, tests, build and an image build in CI. A push to `dev`
+publishes the image and deploys it to the dev site, a push to `master` to the main one.
 
 ## License
 
