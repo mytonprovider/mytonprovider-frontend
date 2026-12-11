@@ -279,8 +279,8 @@ const ProviderCard = ({
       label={`${t("table.providerDetails")} ${row.keyShort}`}
       openRef={openRef}
       viewed={viewed}
-      className={cx(styles.card, fresh && styles.enter)}
-      style={{ "--card-index": stagger } as React.CSSProperties}
+      className={styles.card}
+      enter={fresh ? stagger : undefined}
     >
       <div ref={headRef} className={styles.head}>
         <FavoriteButton
